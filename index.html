@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ms" class="dark"> <!-- Default to dark mode for the AI feel -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Borang Maklum Balas RuzPrompt - AI Edition</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        ai: {
+                            cyan: '#06b6d4',
+                            blue: '#3b82f6',
+                            purple: '#8b5cf6',
+                            dark: '#0b1120',
+                            panel: 'rgba(15, 23, 42, 0.7)',
+                            lightPanel: 'rgba(255, 255, 255, 0.8)',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Digital Grid Background */
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .bg-grid {
+            background-size: 40px 40px;
+            background-image: linear-gradient(to right, rgba(128, 128, 128, 0.1) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(128, 128, 128, 0.1) 1px, transparent 1px);
+        }
+
+        .dark .bg-grid {
+            background-image: linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+        }
+
+        /* Glowing Effects */
+        .glow-border-focus:focus-within {
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.4);
+            border-color: #06b6d4;
+        }
+
+        .ai-gradient-text {
+            background: linear-gradient(to right, #06b6d4, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Input styling overrides for seamless glass look */
+        .glass-input {
+            background: transparent;
+            border: none;
+            outline: none;
+            width: 100%;
+        }
+
+        /* Success Terminal Animation */
+        .terminal-typewriter {
+            overflow: hidden;
+            white-space: nowrap;
+            margin: 0 auto;
+            letter-spacing: .1em;
+            animation: typing 2s steps(40, end);
+        }
+
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-900 dark:bg-ai-dark dark:text-slate-200 min-h-screen flex flex-col relative overflow-x-hidden antialiased">
+    
+    <!-- Ambient glowing orbs in the background -->
+    <div class="fixed top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-ai-purple/20 dark:bg-ai-purple/10 blur-[100px] pointer-events-none -z-10 animate-pulse-slow"></div>
+    <div class="fixed bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-ai-cyan/20 dark:bg-ai-cyan/10 blur-[100px] pointer-events-none -z-10 animate-pulse-slow" style="animation-delay: 1s;"></div>
+    
+    <div class="absolute inset-0 bg-grid pointer-events-none -z-20"></div>
+
+    <!-- Theme Toggle -->
+    <div class="absolute top-6 right-6 z-50">
+        <button id="themeToggle" class="p-2.5 rounded-full bg-white/50 dark:bg-slate-800/50 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-lg hover:scale-105 transition-transform" onclick="toggleTheme()" title="Tukar Tema">
+            <!-- Sun Icon (Hidden in Dark Mode) -->
+            <svg id="icon-sun" class="w-5 h-5 text-amber-500 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+            <!-- Moon Icon (Hidden in Light Mode) -->
+            <svg id="icon-moon" class="w-5 h-5 text-slate-600 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+        </button>
+    </div>
+
+    <main class="flex-grow flex items-center justify-center p-6 relative z-10">
+        <!-- Main Form Panel (Glassmorphism) -->
+        <div class="w-full max-w-lg bg-ai-lightPanel dark:bg-ai-panel backdrop-blur-xl rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700/50 overflow-hidden transition-all duration-300">
+            
+            <!-- Top decorative bar -->
+            <div class="h-1.5 w-full bg-gradient-to-r from-ai-cyan via-ai-blue to-ai-purple"></div>
+
+            <div class="p-8">
+                <!-- Header -->
+                <div class="mb-8 relative">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="flex h-2 w-2">
+                          <span class="animate-ping absolute inline-flex h-2 w-2 rounded-full bg-ai-cyan opacity-75"></span>
+                          <span class="relative inline-flex rounded-full h-2 w-2 bg-ai-cyan"></span>
+                        </span>
+                        <span class="font-mono text-xs font-semibold tracking-widest text-ai-cyan uppercase">System_Online</span>
+                    </div>
+                    <h1 class="text-3xl font-bold tracking-tight mb-2">
+                        Maklum Balas <span class="ai-gradient-text">Ahli</span>
+                    </h1>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm">Sumbangkan input anda untuk memproses integrasi pemahaman sistem kami.</p>
+                </div>
+
+                <form id="feedbackForm" onsubmit="handleFormSubmit(event)">
+                    
+                    <!-- Field 1 -->
+                    <div class="mb-6 group">
+                        <label for="position" class="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                            <span class="font-mono text-xs text-ai-purple bg-ai-purple/10 dark:bg-ai-purple/20 px-1.5 py-0.5 rounded">[01]</span>
+                            Jawatan / Pekerjaan
+                        </label>
+                        <div class="relative rounded-xl border border-slate-300 dark:border-slate-600 bg-white/50 dark:bg-slate-900/50 p-3 transition-all duration-300 glow-border-focus">
+                            <input type="text" id="position" name="position" required 
+                                   class="glass-input text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500" 
+                                   placeholder="Cikgu, Engineer, Web Developer...">
+                        </div>
+                    </div>
+
+                    <!-- Field 2 -->
+                    <div class="mb-6 group">
+                        <label for="confusedTopic" class="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                            <span class="font-mono text-xs text-ai-cyan bg-ai-cyan/10 dark:bg-ai-cyan/20 px-1.5 py-0.5 rounded">[02]</span>
+                            Topik Yang Mengelirukan (1 Topik BUKAN 1 Sistem)
+                        </label>
+                        <div class="relative rounded-xl border border-slate-300 dark:border-slate-600 bg-white/50 dark:bg-slate-900/50 p-3 transition-all duration-300 glow-border-focus">
+                            <input type="text" id="confusedTopic" name="confusedTopic" required 
+                                   class="glass-input text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500" 
+                                   placeholder="Contoh: Cara nak publish,cara nak letak gambar...">
+                        </div>
+                    </div>
+
+                    <!-- Field 3 -->
+                    <div class="mb-8 group">
+                        <label for="groupComment" class="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                            <span class="font-mono text-xs text-blue-500 bg-blue-500/10 dark:bg-blue-500/20 px-1.5 py-0.5 rounded">[03]</span>
+                            Komen Untuk Group
+                        </label>
+                        <div class="relative rounded-xl border border-slate-300 dark:border-slate-600 bg-white/50 dark:bg-slate-900/50 p-3 transition-all duration-300 glow-border-focus">
+                            <textarea id="groupComment" name="groupComment" rows="4" required 
+                                      class="glass-input resize-none text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500" 
+                                      placeholder="Penyataan data, analisis, atau pandangan logik anda mengenai RuzPrompt..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" id="submitBtn" class="relative w-full overflow-hidden rounded-xl bg-slate-900 dark:bg-white p-[1px] transition-all hover:shadow-[0_0_20px_rgba(6,182,212,0.5)] active:scale-[0.98]">
+                        <span class="absolute inset-[-1000%] animate-[spin_2s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#06b6d4_0%,#8b5cf6_50%,#06b6d4_100%)] opacity-0 transition-opacity group-hover:opacity-100"></span>
+                        <div class="inline-flex h-full w-full items-center justify-center rounded-xl bg-slate-900 dark:bg-white px-6 py-3.5 text-sm font-semibold text-white dark:text-slate-900 transition-all backdrop-blur-3xl hover:bg-slate-800 dark:hover:bg-slate-100 relative z-10">
+                            <svg id="btnIcon" class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                            <span id="btnText">MULAKAN TRANSMISI DATA</span>
+                        </div>
+                    </button>
+                </form>
+
+                <!-- Success State (Hidden by default) -->
+                <div id="successMessage" class="hidden mt-4 bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-6 text-center">
+                    <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-500 mb-4">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-emerald-600 dark:text-emerald-400 mb-2">Transmisi Berjaya</h3>
+                    <div class="font-mono text-xs text-slate-500 dark:text-slate-400 terminal-typewriter">
+                        > Data diterima & disimpan di pangkalan data.
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-6 text-center relative z-10">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/30 dark:bg-slate-800/30 backdrop-blur-sm border border-slate-200/50 dark:border-slate-700/50">
+            <span class="text-slate-400 dark:text-slate-500 text-xs font-medium">Built with precision</span>
+            <div class="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-600"></div>
+            <p class="text-xs font-semibold tracking-wider text-slate-600 dark:text-slate-300 uppercase">
+                By <a href="https://ruzprompt.my/" target="_blank" rel="noopener noreferrer" class="ai-gradient-text font-bold hover:opacity-75 transition-opacity cursor-pointer decoration-transparent hover:underline underline-offset-4">RuzPrompt</a>
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // --- LOGIK TEMA (DARK/LIGHT MODE) ---
+        // Semak tetapan yang disimpan atau tetapan sistem pengguna
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            // Kita paksa 'dark' sebagai default untuk UI AI ini, kecuali pengguna tekan light mode
+            document.documentElement.classList.add('dark'); 
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.theme = 'light';
+            } else {
+                html.classList.add('dark');
+                localStorage.theme = 'dark';
+            }
+        }
+
+        // --- LOGIK PENGHANTARAN BORANG (APPS SCRIPT) ---
+        // Gantikan teks di bawah dengan URL Web App Apps Script anda
+        const SCRIPT_URL = 'LETAK_URL_WEB_APP_ANDA_DI_SINI'; 
+
+        async function handleFormSubmit(event) {
+            event.preventDefault();
+
+            const form = document.getElementById('feedbackForm');
+            const successMsg = document.getElementById('successMessage');
+            const submitBtn = document.getElementById('submitBtn');
+            const btnText = document.getElementById('btnText');
+            const btnIcon = document.getElementById('btnIcon');
+
+            // Susun data
+            const formData = new FormData(form);
+            const data = {
+                position: formData.get('position'),
+                confusedTopic: formData.get('confusedTopic'),
+                groupComment: formData.get('groupComment')
+            };
+
+            // Status 'Loading' AI style
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-70', 'cursor-not-allowed');
+            btnIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />`; // Refresh icon
+            btnIcon.classList.add('animate-spin');
+            btnText.textContent = 'MEMPROSES DATA...';
+
+            try {
+                // Hantar ke Google Sheets
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.result === 'success') {
+                    // Animasi hilang & muncul
+                    form.style.opacity = '0';
+                    setTimeout(() => {
+                        form.style.display = 'none';
+                        successMsg.classList.remove('hidden');
+                        // Reset terminal animation by triggering reflow
+                        const terminal = document.querySelector('.terminal-typewriter');
+                        terminal.style.animation = 'none';
+                        terminal.offsetHeight; 
+                        terminal.style.animation = null; 
+                    }, 300);
+                } else {
+                    throw new Error(result.message);
+                }
+
+            } catch (error) {
+                console.error("Ralat:", error);
+                alert("Sambungan terputus. Sila pastikan SCRIPT_URL telah diletakkan dengan betul.");
+                
+                // Kembalikan status butang
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+                btnIcon.classList.remove('animate-spin');
+                btnIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>`; // Lightning icon
+                btnText.textContent = 'MULAKAN TRANSMISI DATA';
+            }
+        }
+    </script>
+</body>
+</html>
